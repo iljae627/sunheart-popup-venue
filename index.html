@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="방문객 시점으로 체험하는 선하트 마라톤 팝업 현장 동선">
+  <title>선하트 러닝 팝업 · 현장 시뮬레이터</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./venue.js" type="module"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div class="identity">
+        <img src="./assets/mascot.webp" width="60" height="60" alt="">
+        <div><p>선하트 러닝 팝업</p><h1>현장 시뮬레이터</h1></div>
+      </div>
+      <div class="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동</span><span><kbd>E</kbd> 가까운 장소 이용</span></div>
+    </header>
+
+    <div class="layout">
+      <section class="venue panel" aria-labelledby="floor-title">
+        <div class="panel-head">
+          <h2 id="floor-title">매장 평면도</h2>
+          <div id="visitors" class="visitors" aria-label="방문객 선택"></div>
+        </div>
+        <div id="floor-scroll" class="floor-scroll">
+          <div id="floor" class="floor" tabindex="0" aria-label="매장 평면도. WASD 키로 방문객을 이동합니다.">
+            <div id="scenery" aria-hidden="true"></div>
+            <div id="avatars"></div>
+          </div>
+        </div>
+        <div class="floor-controls">
+          <div class="prompt"><p id="location"></p><button id="interact" type="button"></button></div>
+          <div class="dpad" aria-label="이동 버튼">
+            <button data-key="w" aria-label="위로" type="button">↑</button>
+            <button data-key="a" aria-label="왼쪽으로" type="button">←</button>
+            <button data-key="s" aria-label="아래로" type="button">↓</button>
+            <button data-key="d" aria-label="오른쪽으로" type="button">→</button>
+          </div>
+        </div>
+        <p id="notice" class="notice" role="status"></p>
+      </section>
+
+      <aside class="panel phone" aria-labelledby="phone-title">
+        <div class="camera" aria-hidden="true"></div>
+        <div class="phone-head"><h2 id="phone-title"></h2><span>팝업 대기표</span></div>
+        <section class="ticket" aria-live="polite">
+          <p id="ticket-number" class="ticket-number" hidden></p>
+          <p id="ticket-status" class="ticket-status"></p>
+          <dl id="ticket-stats" hidden><div><dt>현재 순번</dt><dd id="rank"></dd></div><div><dt>예상 대기</dt><dd id="wait"></dd></div></dl>
+        </section>
+        <form id="ticket-form">
+          <label for="ticket-link">문자로 받은 개인 대기표 링크</label>
+          <input id="ticket-link" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://…/popup/ticket/…" required>
+          <button type="submit">대기표 연결</button>
+        </form>
+        <div class="phone-links">
+          <a id="real-ticket" target="_blank" rel="noopener noreferrer" hidden>쇼핑몰에서 대기표 보기 ↗</a>
+          <button id="reset-ticket" type="button" hidden>연결 해제</button>
+        </div>
+      </aside>
+    </div>
+
+    <ol class="flow" aria-label="방문객 동선">
+      <li><span>01</span>등록 테이블</li><li><span>02</span>대기 구역</li><li><span>03</span>입장 게이트</li><li><span>04</span>상품 매대</li><li><span>05</span>쇼핑 카운터</li>
+    </ol>
+  </main>
+</body>
+</html>
