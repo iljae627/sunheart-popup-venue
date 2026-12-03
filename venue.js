@@ -11,10 +11,10 @@ const stations = {
   counter: { x: 793, y: 459, label: "쇼핑 카운터", action: "실제 팝업 쇼핑몰 열기" },
 };
 const spots = [
-  { x: 32, y: 36, w: 401, h: 196, style: "foyer", label: "접수 로비" },
+  { x: 32, y: 36, w: 401, h: 196, style: "foyer", label: "접수 로비", align: "start" },
   { x: 44, y: 243, w: 289, h: 218, style: "queue", label: "대기 구역", detail: "휴대폰으로 대기표 확인", align: "end" },
   { x: 492, y: 36, w: 466, h: 525, style: "store", label: "팝업 매장", align: "start" },
-  { x: 51, y: 491, w: 250, h: 76, style: "sign", label: "현장 입구", detail: "등록 테이블로 이동 ↑" },
+  { x: 51, y: 522, w: 250, h: 67, style: "sign", label: "현장 입구", detail: "등록 테이블로 이동 ↑" },
   { x: 71, y: 107, w: 184, h: 57, style: "fixture", label: "등록 테이블", detail: "태블릿", solid: true },
   { x: 297, y: 64, w: 121, h: 78, style: "operator-side", label: "운영석", detail: "직원 구역", solid: true },
   { x: 61, y: 265, w: 52, h: 124, style: "fixture", label: "벤치", solid: true },

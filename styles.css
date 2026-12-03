@@ -34,6 +34,7 @@ button[aria-pressed="true"],.prompt button:not(:disabled),form button { backgrou
 .queue { background:#e2eddf; border:1px dashed #84a58c }
 .store { background:#edf1dc }
 .threshold { background:#f7d868; border:2px solid #91682a }
+.threshold strong { writing-mode:vertical-rl; letter-spacing:.08em }
 .threshold.open { background:#bfe6c3; border-color:#367556 }
 .wall { background:#466652; border-radius:2px; box-shadow:2px 2px #13422f4a }
 .fixture { border:2px solid #6e5a35; color:#2f3728; background:#eccc92; box-shadow:0 3px #6e5a3540 }
