@@ -7,7 +7,7 @@ const door = { x: 468, y: 253, w: 18, h: 107 };
 const stations = {
   tablet: { x: 165, y: 202, label: "등록 테이블", action: "현장 등록 화면 열기" },
   waiting: { x: 160, y: 311, label: "대기 구역", action: "휴대폰에서 대기표 확인" },
-  gate: { x: 430, y: 306, label: "입장 게이트", action: "쇼핑몰 입장 확인" },
+  gate: { x: 430, y: 306, label: "입장 게이트" },
   counter: { x: 793, y: 459, label: "쇼핑 카운터", action: "실제 팝업 쇼핑몰 열기" },
 };
 const spots = [
@@ -37,7 +37,7 @@ const statuses = {
   unavailable: "대기표가 만료되었거나 유효하지 않습니다", offline: "대기표를 불러오지 못했습니다",
 };
 const $ = (id) => document.getElementById(id);
-const customer = { x:165, y:487, avatar:$("customer"), token:null, status:null, expiresAt:0, lastChecked:0 };
+const customer = { x:165, y:487, avatar:$("customer"), token:null, status:null, lastChecked:0 };
 const pressed = new Set();
 const directions = { w: [0,-1], a: [-1,0], s: [0,1], d: [1,0] };
 const arrows = { ArrowUp:"w", ArrowLeft:"a", ArrowDown:"s", ArrowRight:"d" };
@@ -78,8 +78,7 @@ function ready(person) {
   return ["admitted", "transferred"].includes(person.status?.status);
 }
 function canEnter(person) {
-  const now = Date.now();
-  return Boolean(person.token && ready(person) && person.expiresAt > now && now - person.lastChecked < 15000);
+  return Boolean(person.token && ready(person) && Date.now() - person.lastChecked < 15000);
 }
 function renderPhone() {
   const { status, token } = customer;
@@ -104,14 +103,18 @@ function renderLocation() {
   const station = stations[nearby];
   const admitted = canEnter(customer);
   $("scenery").querySelector(".threshold").classList.toggle("open", admitted);
-  $("location").textContent = station?.label ?? (customer.x > door.x ? "팝업 매장" : "WASD로 등록 테이블 또는 대기 구역에 이동하세요.");
+  if (nearby === "gate") {
+    $("location").textContent = admitted
+      ? "입장 승인 완료 · D 키로 게이트를 통과하세요."
+      : "입장 게이트 · 운영자의 입장 승인을 기다려 주세요.";
+  } else {
+    $("location").textContent = station?.label ?? (customer.x > door.x ? "팝업 매장" : "WASD로 등록 테이블 또는 대기 구역에 이동하세요.");
+  }
   $("interact").textContent = station?.action ?? "가까운 장소 이용";
-  if (nearby === "gate" && admitted) $("interact").textContent = "입장 확인 완료";
-  $("interact").disabled = !station || (nearby === "gate" && (!ready(customer) || admitted))
-    || (nearby === "counter" && !admitted);
+  $("interact").hidden = nearby === "gate";
+  $("interact").disabled = !station?.action || (nearby === "counter" && !admitted);
 }
 function closeRoom(person) {
-  person.expiresAt = 0;
   if (person.x >= door.x - radius) {
     person.x = stations.gate.x;
     person.y = stations.gate.y;
@@ -154,7 +157,6 @@ $("ticket-form").addEventListener("submit", (event) => {
   }
   if (customer.token !== match[1]) {
     closeRoom(customer);
-    customer.connection = null;
     customer.token = match[1];
     customer.status = null;
   }
@@ -165,7 +167,7 @@ $("ticket-form").addEventListener("submit", (event) => {
   void refreshTicket(customer);
 });
 $("reset-ticket").addEventListener("click", () => {
-  Object.assign(customer, { token:null, status:null, connection:null, lastChecked:0 });
+  Object.assign(customer, { token:null, status:null, lastChecked:0 });
   closeRoom(customer);
   renderPhone();
   renderLocation();
@@ -181,17 +183,6 @@ function interact() {
     $("ticket-link").focus();
     notice.textContent = "문자로 받은 개인 대기표에서 현재 순번과 예상 대기 시간을 확인합니다.";
     void refreshTicket(customer);
-  } else if (nearby === "gate") {
-    const challenge = crypto.randomUUID();
-    const query = new URLSearchParams({ ticket: customer.token, challenge, venue: location.origin });
-    const source = window.open(shopOrigin + "/popup/venue-access?" + query,
-      "_blank", "popup,width=590,height=680");
-    if (source) {
-      customer.connection = { source, challenge, token:customer.token };
-      notice.textContent = "새 창에서 입장을 확인한 뒤 이 화면으로 돌아오세요.";
-    } else {
-      notice.textContent = "팝업 차단을 해제하고 입장 확인을 다시 눌러 주세요.";
-    }
   } else {
     window.open(shopOrigin + "/popup/venue-access?shop=1&ticket=" + customer.token,
       "_blank", "popup,noopener,noreferrer,width=1080,height=780");
@@ -199,18 +190,6 @@ function interact() {
   }
 }
 $("interact").addEventListener("click", interact);
-window.addEventListener("message", (event) => {
-  if (event.origin !== shopOrigin || event.data?.type !== "sunheart:admitted") return;
-  const { connection } = customer;
-  if (!connection || connection.source !== event.source || connection.challenge !== event.data.challenge
-    || connection.token !== customer.token || !ready(customer)
-    || !Number.isFinite(event.data.expiresAt) || event.data.expiresAt <= Date.now()) return;
-  customer.connection = null;
-  customer.expiresAt = event.data.expiresAt;
-  $("notice").textContent = "입장이 확인됐습니다. 게이트를 지나 쇼핑 카운터로 이동하세요.";
-  renderLocation();
-});
-
 function scrollToCustomer() {
   const view = $("floor-scroll");
   const x = customer.x / width * $("floor").clientWidth;
@@ -226,7 +205,7 @@ function canMove(x, y) {
 function move(now) {
   const dt = Math.min((now - lastFrame) / 1000, 0.04);
   lastFrame = now;
-  if (!canEnter(customer) && (customer.expiresAt || customer.x > door.x)) {
+  if (!canEnter(customer) && (customer.x > door.x || $("scenery").querySelector(".threshold").classList.contains("open"))) {
     closeRoom(customer);
     renderLocation();
   }
