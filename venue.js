@@ -225,7 +225,8 @@ function interact() {
     void refreshTicket(selected);
   } else if (nearby === "gate") {
     const challenge = crypto.randomUUID();
-    const source = window.open(shopOrigin + "/popup/venue-access?ticket=" + selected.token + "&challenge=" + challenge,
+    const query = new URLSearchParams({ ticket: selected.token, challenge, venue: location.origin });
+    const source = window.open(shopOrigin + "/popup/venue-access?" + query,
       "_blank", "popup,width=590,height=680");
     if (source) {
       selected.connection = { source, challenge, token:selected.token };
