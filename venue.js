@@ -32,6 +32,7 @@ const statuses = {
   waiting: "입장 대기 중", called: "지금 입장하세요 · 직원 확인 대기",
   admitted: "지금 입장하세요", transferred: "입장 가능",
   missed: "입장 호출 시간이 지났습니다", skipped: "대기가 종료되었습니다",
+  dayEnded: "해당 운영일이 끝났습니다 · 현장에서 다시 등록하세요",
   revoked: "팝업 접근 권한이 회수되었습니다", purchased: "구매 완료 · 팝업 접근 종료",
   unavailable: "대기표가 만료되었거나 유효하지 않습니다", offline: "대기표를 불러오지 못했습니다",
 };
