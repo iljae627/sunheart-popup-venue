@@ -23,12 +23,11 @@
       <section class="venue panel" aria-labelledby="floor-title">
         <div class="panel-head">
           <h2 id="floor-title">매장 평면도</h2>
-          <div id="visitors" class="visitors" aria-label="방문객 선택"></div>
         </div>
         <div id="floor-scroll" class="floor-scroll">
-          <div id="floor" class="floor" tabindex="0" aria-label="매장 평면도. WASD 키로 방문객을 이동합니다.">
+          <div id="floor" class="floor" tabindex="0" aria-label="매장 평면도. WASD 키로 고객을 이동합니다.">
             <div id="scenery" aria-hidden="true"></div>
-            <div id="avatars"></div>
+            <button id="customer" class="avatar" type="button" aria-label="고객 휴대폰 보기" aria-controls="customer-phone">고<span aria-hidden="true">고객</span></button>
           </div>
         </div>
         <div class="floor-controls">
@@ -43,9 +42,9 @@
         <p id="notice" class="notice" role="status"></p>
       </section>
 
-      <aside class="panel phone" aria-labelledby="phone-title">
+      <aside id="customer-phone" class="panel phone" aria-labelledby="phone-title">
         <div class="camera" aria-hidden="true"></div>
-        <div class="phone-head"><h2 id="phone-title"></h2><span>팝업 대기표</span></div>
+        <div class="phone-head"><h2 id="phone-title" tabindex="-1">고객의 휴대폰</h2><span>팝업 대기표</span></div>
         <section class="ticket" aria-live="polite">
           <p id="ticket-number" class="ticket-number" hidden></p>
           <p id="ticket-status" class="ticket-status"></p>

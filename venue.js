@@ -35,16 +35,11 @@ const statuses = {
   revoked: "팝업 접근 권한이 회수되었습니다", purchased: "구매 완료 · 팝업 접근 종료",
   unavailable: "대기표가 만료되었거나 유효하지 않습니다", offline: "대기표를 불러오지 못했습니다",
 };
-const people = [
-  { name: "서연", glyph: "서", color: "#ffd376", x: 120, y: 487 },
-  { name: "민준", glyph: "민", color: "#a5dfbc", x: 180, y: 487 },
-  { name: "지우", glyph: "지", color: "#cfc4f7", x: 240, y: 487 },
-];
 const $ = (id) => document.getElementById(id);
+const customer = { x:165, y:487, avatar:$("customer"), token:null, status:null, expiresAt:0, lastChecked:0 };
 const pressed = new Set();
 const directions = { w: [0,-1], a: [-1,0], s: [0,1], d: [1,0] };
 const arrows = { ArrowUp:"w", ArrowLeft:"a", ArrowDown:"s", ArrowRight:"d" };
-let selected = people[0];
 let nearby = "";
 let lastFrame = 0;
 
@@ -74,41 +69,10 @@ for (const spot of spots) {
   place(block, spot);
   $("scenery").append(block);
 }
-for (const person of people) {
-  const picker = document.createElement("button");
-  picker.type = "button";
-  picker.textContent = person.name;
-  picker.addEventListener("click", () => select(person));
-  $("visitors").append(picker);
+customer.avatar.addEventListener("click", () => {
+  $("phone-title").focus();
+});
 
-  const avatar = document.createElement("button");
-  avatar.type = "button";
-  avatar.className = "avatar";
-  avatar.style.setProperty("--avatar", person.color);
-  avatar.setAttribute("aria-label", person.name + " 휴대폰 보기");
-  avatar.textContent = person.glyph;
-  const name = document.createElement("span");
-  name.textContent = person.name;
-  name.setAttribute("aria-hidden", "true");
-  avatar.append(name);
-  avatar.addEventListener("click", () => select(person));
-  place(avatar, person);
-  $("avatars").append(avatar);
-  Object.assign(person, { picker, avatar, token:null, status:null, expiresAt:0, lastChecked:0 });
-}
-
-function select(person) {
-  selected = person;
-  for (const item of people) {
-    item.picker.setAttribute("aria-pressed", String(item === person));
-    item.avatar.setAttribute("aria-pressed", String(item === person));
-  }
-  $("ticket-link").value = "";
-  $("notice").textContent = "";
-  renderPhone();
-  renderLocation();
-  scrollToPerson();
-}
 function ready(person) {
   return ["admitted", "transferred"].includes(person.status?.status);
 }
@@ -117,8 +81,7 @@ function canEnter(person) {
   return Boolean(person.token && ready(person) && person.expiresAt > now && now - person.lastChecked < 15000);
 }
 function renderPhone() {
-  const { status, token, name } = selected;
-  $("phone-title").textContent = name + "의 휴대폰";
+  const { status, token } = customer;
   $("ticket-status").textContent = status
     ? statuses[status.status] ?? "대기표 확인 중"
     : token ? "대기표 확인 중" : "받은 대기표를 연결하세요";
@@ -135,15 +98,15 @@ function renderPhone() {
 function renderLocation() {
   nearby = Object.keys(stations).find((key) => {
     const spot = stations[key];
-    return Math.hypot(spot.x - selected.x, spot.y - selected.y) < 71;
+    return Math.hypot(spot.x - customer.x, spot.y - customer.y) < 71;
   }) ?? "";
   const station = stations[nearby];
-  const admitted = canEnter(selected);
+  const admitted = canEnter(customer);
   $("scenery").querySelector(".threshold").classList.toggle("open", admitted);
-  $("location").textContent = station?.label ?? (selected.x > door.x ? "팝업 매장" : "WASD로 등록 테이블 또는 대기 구역에 이동하세요.");
+  $("location").textContent = station?.label ?? (customer.x > door.x ? "팝업 매장" : "WASD로 등록 테이블 또는 대기 구역에 이동하세요.");
   $("interact").textContent = station?.action ?? "가까운 장소 이용";
   if (nearby === "gate" && admitted) $("interact").textContent = "입장 확인 완료";
-  $("interact").disabled = !station || (nearby === "gate" && (!ready(selected) || admitted))
+  $("interact").disabled = !station || (nearby === "gate" && (!ready(customer) || admitted))
     || (nearby === "counter" && !admitted);
 }
 function closeRoom(person) {
@@ -176,10 +139,8 @@ async function refreshTicket(person) {
     closeRoom(person);
   } finally {
     if (person.loadingToken === token) person.loadingToken = null;
-    if (selected === person) {
-      renderPhone();
-      renderLocation();
-    }
+    renderPhone();
+    renderLocation();
   }
 }
 $("ticket-form").addEventListener("submit", (event) => {
@@ -190,25 +151,21 @@ $("ticket-form").addEventListener("submit", (event) => {
     $("notice").textContent = "기존 쇼핑몰에서 보낸 개인 대기표 링크를 입력하세요.";
     return;
   }
-  if (people.some((person) => person !== selected && person.token === match[1])) {
-    $("notice").textContent = "이미 다른 방문객 휴대폰에 연결된 대기표입니다.";
-    return;
-  }
-  if (selected.token !== match[1]) {
-    closeRoom(selected);
-    selected.connection = null;
-    selected.token = match[1];
-    selected.status = null;
+  if (customer.token !== match[1]) {
+    closeRoom(customer);
+    customer.connection = null;
+    customer.token = match[1];
+    customer.status = null;
   }
   $("ticket-link").value = "";
   $("notice").textContent = "";
   renderPhone();
   renderLocation();
-  void refreshTicket(selected);
+  void refreshTicket(customer);
 });
 $("reset-ticket").addEventListener("click", () => {
-  Object.assign(selected, { token:null, status:null, connection:null, lastChecked:0 });
-  closeRoom(selected);
+  Object.assign(customer, { token:null, status:null, connection:null, lastChecked:0 });
+  closeRoom(customer);
   renderPhone();
   renderLocation();
 });
@@ -222,20 +179,20 @@ function interact() {
   } else if (nearby === "waiting") {
     $("ticket-link").focus();
     notice.textContent = "문자로 받은 개인 대기표에서 현재 순번과 예상 대기 시간을 확인합니다.";
-    void refreshTicket(selected);
+    void refreshTicket(customer);
   } else if (nearby === "gate") {
     const challenge = crypto.randomUUID();
-    const query = new URLSearchParams({ ticket: selected.token, challenge, venue: location.origin });
+    const query = new URLSearchParams({ ticket: customer.token, challenge, venue: location.origin });
     const source = window.open(shopOrigin + "/popup/venue-access?" + query,
       "_blank", "popup,width=590,height=680");
     if (source) {
-      selected.connection = { source, challenge, token:selected.token };
+      customer.connection = { source, challenge, token:customer.token };
       notice.textContent = "새 창에서 입장을 확인한 뒤 이 화면으로 돌아오세요.";
     } else {
       notice.textContent = "팝업 차단을 해제하고 입장 확인을 다시 눌러 주세요.";
     }
   } else {
-    window.open(shopOrigin + "/popup/venue-access?shop=1&ticket=" + selected.token,
+    window.open(shopOrigin + "/popup/venue-access?shop=1&ticket=" + customer.token,
       "_blank", "popup,noopener,noreferrer,width=1080,height=780");
     notice.textContent = "쇼핑몰 새 창에서 입장권을 다시 확인합니다. 창이 보이지 않으면 팝업 차단 설정을 확인하세요.";
   }
@@ -243,20 +200,19 @@ function interact() {
 $("interact").addEventListener("click", interact);
 window.addEventListener("message", (event) => {
   if (event.origin !== shopOrigin || event.data?.type !== "sunheart:admitted") return;
-  const person = people.find(({ connection, token }) => connection?.source === event.source
-    && connection.challenge === event.data.challenge && connection.token === token);
-  if (!person || !ready(person) || !Number.isFinite(event.data.expiresAt) || event.data.expiresAt <= Date.now()) return;
-  person.connection = null;
-  person.expiresAt = event.data.expiresAt;
-  if (person === selected) {
-    $("notice").textContent = "입장이 확인됐습니다. 게이트를 지나 쇼핑 카운터로 이동하세요.";
-    renderLocation();
-  }
+  const { connection } = customer;
+  if (!connection || connection.source !== event.source || connection.challenge !== event.data.challenge
+    || connection.token !== customer.token || !ready(customer)
+    || !Number.isFinite(event.data.expiresAt) || event.data.expiresAt <= Date.now()) return;
+  customer.connection = null;
+  customer.expiresAt = event.data.expiresAt;
+  $("notice").textContent = "입장이 확인됐습니다. 게이트를 지나 쇼핑 카운터로 이동하세요.";
+  renderLocation();
 });
 
-function scrollToPerson() {
+function scrollToCustomer() {
   const view = $("floor-scroll");
-  const x = selected.x / width * $("floor").clientWidth;
+  const x = customer.x / width * $("floor").clientWidth;
   if (x < view.scrollLeft + 36) view.scrollLeft = x - 36;
   if (x > view.scrollLeft + view.clientWidth - 36) view.scrollLeft = x - view.clientWidth + 36;
 }
@@ -264,13 +220,13 @@ function canMove(x, y) {
   if (x < radius || y < radius || x > width - radius || y > height - radius) return false;
   const intersects = (box) => x + radius > box.x && x - radius < box.x + box.w
     && y + radius > box.y && y - radius < box.y + box.h;
-  return !walls.some(intersects) && (canEnter(selected) || !intersects(door));
+  return !walls.some(intersects) && (canEnter(customer) || !intersects(door));
 }
 function move(now) {
   const dt = Math.min((now - lastFrame) / 1000, 0.04);
   lastFrame = now;
-  if (!canEnter(selected) && (selected.expiresAt || selected.x > door.x)) {
-    closeRoom(selected);
+  if (!canEnter(customer) && (customer.expiresAt || customer.x > door.x)) {
+    closeRoom(customer);
     renderLocation();
   }
   let x = 0, y = 0;
@@ -281,11 +237,11 @@ function move(now) {
   }
   if (x || y) {
     const distance = dt * 223 / Math.hypot(x, y);
-    if (canMove(selected.x + x * distance, selected.y)) selected.x += x * distance;
-    if (canMove(selected.x, selected.y + y * distance)) selected.y += y * distance;
-    place(selected.avatar, selected);
+    if (canMove(customer.x + x * distance, customer.y)) customer.x += x * distance;
+    if (canMove(customer.x, customer.y + y * distance)) customer.y += y * distance;
+    place(customer.avatar, customer);
     renderLocation();
-    scrollToPerson();
+    scrollToCustomer();
   }
   requestAnimationFrame(move);
 }
@@ -307,10 +263,13 @@ for (const button of document.querySelectorAll(".dpad button")) {
   button.addEventListener("lostpointercapture", () => pressed.delete(button.dataset.key));
 }
 window.setInterval(() => {
-  if (!document.hidden) for (const person of people) void refreshTicket(person);
+  if (!document.hidden) void refreshTicket(customer);
 }, 4000);
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) for (const person of people) void refreshTicket(person);
+  if (!document.hidden) void refreshTicket(customer);
 });
-select(selected);
+place(customer.avatar, customer);
+renderPhone();
+renderLocation();
+scrollToCustomer();
 requestAnimationFrame(move);

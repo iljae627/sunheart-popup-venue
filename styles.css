@@ -16,12 +16,11 @@ kbd { display:inline-grid; place-items:center; min-width:22px; padding:2px 4px; 
 .venue { padding:12px; min-width:0 }
 .panel-head { flex-wrap:wrap; padding:8px 8px 13px }
 .panel-head h2,.phone-head h2 { font-size:1.18rem }
-.visitors { display:flex; gap:6px }
 button,input { font:inherit }
 button { background:#fffdf4; color:var(--green); border:1px solid #9aac9e; border-radius:8px; padding:8px 10px; font-weight:720; cursor:pointer }
 button:focus-visible,a:focus-visible,input:focus-visible,.floor:focus-visible { outline:3px solid #91620a; outline-offset:2px }
 button:disabled { color:#566458; border-color:#c1c5b7; cursor:default; background:#eceee3 }
-button[aria-pressed="true"],.prompt button:not(:disabled),form button { background:var(--green); color:#fff; border-color:var(--green) }
+.prompt button:not(:disabled),form button { background:var(--green); color:#fff; border-color:var(--green) }
 .floor-scroll { overflow-x:auto; border-radius:13px }
 .floor { position:relative; min-width:590px; aspect-ratio:5/3; isolation:isolate; background:
   repeating-linear-gradient(0deg,#f3e7ce 0,#f3e7ce 1px,transparent 1px,transparent 42px),
@@ -42,8 +41,7 @@ button[aria-pressed="true"],.prompt button:not(:disabled),form button { backgrou
 .shelf { background:repeating-linear-gradient(90deg,#e9d5a8 0,#e9d5a8 15px,#d9bf87 15px,#d9bf87 19px); border-color:#967942 }
 .operator-side { background:#d4e5dc; color:#46665b; border:1px dashed #80a596 }
 .sign { font-size:.76rem; color:#536551 }
-.avatar { transform:translate(-50%,-50%); z-index:2; isolation:isolate; display:grid; place-items:center; border:2px solid white; border-radius:50%; width:34px; height:34px; padding:0; background:var(--avatar); color:#172d23; box-shadow:0 3px 7px #173b2b55 }
-.avatar[aria-pressed="true"] { outline:2px solid #184c39; outline-offset:2px; background:var(--avatar); color:#172d23 }
+.avatar { transform:translate(-50%,-50%); z-index:2; isolation:isolate; display:grid; place-items:center; border:2px solid white; border-radius:50%; width:34px; height:34px; padding:0; background:#ffd376; color:#172d23; box-shadow:0 3px 7px #173b2b55 }
 .avatar span { position:absolute; top:100%; margin-top:4px; font-size:.73rem; white-space:nowrap; padding:1px 5px; border-radius:5px; background:#fffcf0; color:#172d23 }
 .floor-controls { padding:12px 5px 2px; align-items:flex-start }
 .prompt { flex-wrap:wrap; gap:8px }
