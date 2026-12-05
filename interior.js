@@ -5,7 +5,7 @@ const unitPlane = new THREE.PlaneGeometry(1,1);
 const material = (color, roughness = .67, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
 const luminous = (color) => new THREE.MeshBasicMaterial({ color, toneMapped:false });
 
-export function buildInterior(scene, renderer, label, loadPhoto, { rackCenters, rackTitles, displayDepth }) {
+export function buildInterior(scene, renderer, label, { rackCenters, rackTitles, displayDepth }) {
   const loader = new THREE.TextureLoader();
   function map(name, u,v, normal = false) {
     const texture = loader.load("./assets/materials/" + name + ".jpg");
@@ -17,20 +17,21 @@ export function buildInterior(scene, renderer, label, loadPhoto, { rackCenters, 
   }
   const floor = new THREE.MeshStandardMaterial({
     map:map("stone-color",8,6), normalMap:map("stone-normal",8,6,true),
-    color:0xbbb3a1, roughness:.42, normalScale:new THREE.Vector2(.42,.42),
+    color:0xc8cbd0, roughness:.42, normalScale:new THREE.Vector2(.42,.42),
   });
   const plaster = new THREE.MeshStandardMaterial({ map:map("plaster-color",3,1), color:0xc0b8a7, roughness:.92 });
   const oak = new THREE.MeshStandardMaterial({
     map:map("oak-color",1,.8), normalMap:map("oak-normal",1,.8,true),
     color:0xc2b4a3, roughness:.46, normalScale:new THREE.Vector2(.34,.34),
   });
-  const green = material(0x263d34);
+  const enamelBlue=material(0x213cb4,.43);
+  const green = material(0x202d59);
   const felt = material(0x545d51,.98);
   const metal = material(0x303632,.40,.50);
   const bronze = material(0xa78652,.34,.43);
   const pale = material(0xc8beaa,.54);
   const rubber = material(0x202723,.92);
-  const gypsum = material(0x756f60,.88);
+  const gypsum = material(0xa1a39d,.88);
   const glass = new THREE.MeshPhysicalMaterial({
     color:0xaed9dd, roughness:.20, metalness:.08, transparent:true, opacity:.20,
     depthWrite:false, clearcoat:1, clearcoatRoughness:.20,
@@ -111,9 +112,11 @@ export function buildInterior(scene, renderer, label, loadPhoto, { rackCenters, 
     scene.add(light);
   }
 
+  const porcelainStripe=material(0xe1e2d3);
   surface(0,-.035,0,25,18,floor);
   surface(-8.5,.005,4,1.5,7.1,rubber);
-  surface(6,.001,2.75,8.7,3.1,material(0x45493f,.91));
+  surface(6,.001,2.75,8.7,3.1,material(0x344ca1,.91));
+  for (const z of [1.32,2.26,3.2,4.14]) surface(6,.008,z,8.65,.033,porcelainStripe);
   for (const x of [-9.11,-7.89]) surface(x,.007,4.0,.032,7.05,bronze);
   for (const z of [6.3,5.3,4.3,3.3]) surface(-8.5,.009,z,.32,.034,bronze);
   for (const z of [-8.85,8.85]) {
@@ -203,7 +206,13 @@ export function buildInterior(scene, renderer, label, loadPhoto, { rackCenters, 
   monitor.rotation.x=-.43;
   part(-8.5,1.142,-.04,.26,.11,.18,metal);
   surface(-9.33,1.10,-.08,.29,.23,pale);
-  screen("현장 등록", -8.5,2.12,-.64,2.48);
+  // A full-height cobalt portal frames the check-in desk from the lobby entrance.
+  for (const x of [-10.02,-6.98]) {
+    object(x,1.46,-.68,.19,2.92,.36,enamelBlue,{solid:true});
+    part(x,1.46,-.492,.029,2.76,.012,warmLight);
+  }
+  object(-8.5,2.79,-.68,3.22,.31,.36,enamelBlue);
+  screen("현장 등록", -8.5,2.79,-.493,1.35);
   object(-10.9,.52,-3.35,1.8,1.03,1.35,oak,{solid:true});
   part(-10.9,1.11,-3.35,1.93,.12,1.4,metal);
   part(-11.2,1.40,-3.50,.62,.45,.08,metal);
@@ -224,23 +233,17 @@ export function buildInterior(scene, renderer, label, loadPhoto, { rackCenters, 
   }
   for (const x of [-10.79,-6.11]) part(x,.81,1.75,.70,.038,.043,rubber);
 
-  // Backlit display fixtures feature warm edge lights and real product photography.
+  // Freestanding two-tier exhibition islands let visitors view objects from both aisles.
+
+  const porcelain=material(0xdcded6,.55);
   for (const [index,x] of rackCenters.entries()) {
-    object(x,1.16,displayDepth-.40,3.58,2.37,.11,green,{cast:false});
-    object(x,.229,displayDepth,3.55,.46,.96,oak,{solid:true});
-    part(x,.11,displayDepth+.49,3.56,.065,.034,metal);
-    for (const y of [.91,1.74,2.49]) {
-      object(x,y,displayDepth,3.55,.10,.96,oak);
-      part(x,y-.043,displayDepth+.436,3.39,.016,.030,warmLight);
-      part(x,y+.013,displayDepth+.501,3.53,.026,.023,bronze);
-    }
-    for (const dx of [-1.72,1.72]) {
-      part(x+dx,1.43,displayDepth+.43,.063,2.57,.079,metal);
-      part(x+dx,1.43,displayDepth-.42,.063,2.57,.079,metal);
-    }
-    part(x,2.78,displayDepth+.30,3.55,.40,.41,metal);
-    screen(rackTitles[index],x,2.81,displayDepth+.53,2.52);
-    part(x,2.567,displayDepth+.45,3.32,.025,.039,warmLight);
+    object(x,.42,displayDepth,3.15,.83,1.58,enamelBlue,{solid:true});
+    part(x,.075,displayDepth,2.94,.15,1.47,metal);
+    object(x,.885,displayDepth+.37,3.36,.15,.90,porcelain);
+    object(x,1.13,displayDepth-.49,3.28,.54,.89,porcelain);
+    object(x,1.44,displayDepth-.49,3.36,.08,.90,porcelain);
+    part(x,.778,displayDepth+.816,3.18,.018,.014,warmLight);
+    screen(rackTitles[index],x,.49,displayDepth+.797,1.39);
   }
 
   object(8.2,.54,7,4.10,1.08,1.22,green,{solid:true});
@@ -252,19 +255,39 @@ export function buildInterior(scene, renderer, label, loadPhoto, { rackCenters, 
   part(7.60,1.22,6.60,.25,.14,.30,metal);
   part(9.52,1.19,6.63,.35,.08,.25,pale);
   screen("쇼핑 카운터",8.2,2.40,6.42,3.27,Math.PI);
-  screen("피니시 라인 팝업",-8.5,2.68,-8.69,5.3);
-  screen("FINISH LINE",6.11,2.84,-8.69,5.6);
+  function mural(x,z,width,word,caption) {
+    const canvas=document.createElement("canvas");
+    canvas.width=2048; canvas.height=512;
+    const c=canvas.getContext("2d");
+    c.fillStyle="#203ba9";c.fillRect(0,0,2048,512);
+    c.strokeStyle="#c7fd55";c.lineWidth=9;
+    for(let i=0;i<6;i++){
+      c.beginPath();c.moveTo(1000,530+i*35);
+      c.bezierCurveTo(1530,450+i*35,1310,15+i*35,2150,-70+i*35);c.stroke();
+    }
+    c.fillStyle="#e9eee0";c.font="italic 900 215px Arial";
+    c.fillText(word,72,315,1430);
+    c.font="bold 38px Arial";c.fillText(caption,88,414);
+    const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+    const face=new THREE.Mesh(unitPlane,new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));
+    face.position.set(x,1.86,z);face.scale.set(width,3.36,1);scene.add(face);
+  }
+  mural(-6.2,-8.69,11.8,"FINISH LINE","MARATHON POP-UP    /    CHECK-IN");
+  mural(6.2,-8.69,11.8,"RACE DAY","FINISH LINE    /    RUNNING COLLECTION");
   plant(11.22,3.63,1.24);
   plant(1.20,7.89,.9);
   part(3.25,.052,7.84,1.74,.10,.52,metal);
   part(3.25,.30,7.84,1.68,.45,.49,oak);
   part(3.25,.55,7.84,1.74,.075,.54,pale);
-  void loadPhoto("./assets/mascot.webp").then((texture)=>{
-    const poster=new THREE.Mesh(unitPlane,new THREE.MeshBasicMaterial({map:texture,toneMapped:false}));
-    poster.position.set(-8.5,1.64,-8.67);
-    poster.scale.set(1.21,1.21,1);
-    scene.add(poster);
-  }).catch(()=>{});
+  // Bent aluminium display rails and bust stands support upright soft goods.
+  function displayStand(x,z,base,height,width) {
+    part(x,base+.012,z,width*.68,.024,.24,metal);
+    part(x,base+height/2,z-.04,.029,height,.029,metal);
+    part(x,base+height,z-.04,width,.022,.032,metal);
+  }
+  displayStand(rackCenters[0]-.78,displayDepth+.30,.96,.74,.43);
+  displayStand(rackCenters[0]+.78,displayDepth-.57,1.48,.70,.32);
+  displayStand(rackCenters[2]-.78,displayDepth-.55,1.48,.78,.40);
 
   // A repeated ceiling system supplies diffuse warm light and narrow highlights.
   for (const z of [-6,-2,2.6,6.63]) {
@@ -285,5 +308,5 @@ export function buildInterior(scene, renderer, label, loadPhoto, { rackCenters, 
     scene.add(mesh);
   }
 
-  return { obstacles,occluders,gateLeft,gateRight,gateLight,oak,packaging:material(0xe0d2b5,.53) };
+  return { obstacles,occluders,gateLeft,gateRight,gateLight };
 }

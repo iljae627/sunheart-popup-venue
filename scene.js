@@ -1,4 +1,5 @@
 import * as THREE from "./vendor/three/three.module.min.js";
+import { createProductModel } from "./product-models.js";
 import { buildInterior } from "./interior.js";
 
 const lookOrder = "YXZ";
@@ -7,7 +8,7 @@ const radius = 0.29;
 const speed = 4.2;
 const displayDepth = -4.9;
 const rackCenters = [2.15, 6.15, 10.15];
-const rackTitles = ["의류·기념품", "러닝 장비", "러닝 소품"];
+const rackTitles = ["레이스웨어", "러닝 장비", "레이스 소품"];
 
 export const places = {
   tablet: { x:-8.5, z:1.2, label:"등록 테이블", action:"현장 등록 열기" },
@@ -46,6 +47,20 @@ export function createVenue(container, { keys, onGaze, onStep }) {
   container.append(renderer.domElement);
 
   const scene = new THREE.Scene();
+  // A softbox reflection environment gives metal rims and curved lenses a highlight
+  // even when their surface normals turn away from the direct fixtures.
+  const studio=new THREE.Scene();
+  studio.background=new THREE.Color(0x676d79);
+  for (const [x,y,z,width,height] of [[4,2,2,3,1],[-3,4,-2,5,2],[0,5,1,4,1]]) {
+    const lightCard=new THREE.Mesh(new THREE.PlaneGeometry(width,height),
+      new THREE.MeshBasicMaterial({color:new THREE.Color(3.1,3.1,3.1),side:THREE.DoubleSide}));
+    lightCard.position.set(x,y,z); lightCard.lookAt(0,0,0); studio.add(lightCard);
+  }
+  const pmrem=new THREE.PMREMGenerator(renderer);
+  scene.environment=pmrem.fromScene(studio,.035).texture;
+  scene.environmentIntensity=.48;
+  studio.children.forEach(({geometry,material})=>{geometry.dispose();material.dispose();});
+  pmrem.dispose();
   const camera = new THREE.PerspectiveCamera(65, 1, 0.05, 46);
   camera.position.set(-8.5, eye, 6.4);
   camera.rotation.order = lookOrder;
@@ -88,17 +103,11 @@ export function createVenue(container, { keys, onGaze, onStep }) {
   }
   const label=(text,x,y,z,w,rotation)=>
     panel(textTexture(text,"#26362f","#f0e5cf"),x,y,z,w,.34,rotation);
-  const textureLoader=new THREE.TextureLoader();
-  const loadTexture=(url)=>textureLoader.loadAsync(url).then((texture)=>{
-    texture.colorSpace=THREE.SRGBColorSpace;
-    texture.anisotropy=Math.min(6,renderer.capabilities.getMaxAnisotropy());
-    return texture;
-  });
-  const { obstacles,occluders,gateLeft,gateRight,gateLight,packaging }=
-    buildInterior(scene,renderer,label,loadTexture,{ rackCenters,rackTitles,displayDepth });
+  const { obstacles,occluders,gateLeft,gateRight,gateLight }=
+    buildInterior(scene,renderer,label,{ rackCenters,rackTitles,displayDepth });
 
   let gateOpen = false;
-  let productsVersion = 0;
+
   let drag = null;
   const ray = new THREE.Raycaster();
   const center = new THREE.Vector2();
@@ -111,7 +120,6 @@ export function createVenue(container, { keys, onGaze, onStep }) {
   let shownProduct = null;
 
   function setProducts(products) {
-    const version = ++productsVersion;
     merchandise.traverse((object) => {
       if (!object.isMesh) return;
       object.geometry.dispose();
@@ -125,37 +133,36 @@ export function createVenue(container, { keys, onGaze, onStep }) {
     gazeTarget = null;
     if (shownProduct) onGaze(null);
     shownProduct = null;
-    for (const [index, product] of products.entries()) {
-      const column = index % 6;
-      const layer = Math.floor(index / 6);
-      const x = rackCenters[Math.floor(column/2)] + (column % 2 === 0 ? -.84 : .84);
-      const y = layer === 0 ? 1.29 : 2.12;
-      const z = displayDepth+.31;
-      const packageBox=new THREE.Mesh(new THREE.BoxGeometry(.89,.696,.215),packaging);
-      packageBox.position.set(x,y,z);
-      packageBox.castShadow=true;
-      packageBox.receiveShadow=true;
-      merchandise.add(packageBox);
-      packageBox.userData.product = product;
-      productSurfaces.push(packageBox);
-      const title = panel(textTexture(product.name, "#e7decc", "#202d25"),x,y-.268,z+.110,.866,.133,0,merchandise);
-      const price = panel(textTexture(product.price.toLocaleString("ko-KR") + "원", "#ceaf75", "#222a24"),
-        x+.295,y+.267,z+.112,.25,.086,0,merchandise);
-      price.userData.product = product;
-      productSurfaces.push(price);
-      title.userData.product = product;
-      productSurfaces.push(title);
-      if (product.image) void loadTexture(product.image).then((map) => {
-        if (version !== productsVersion) {
-          map.dispose();
-          return;
-        }
-        const photoAspect = map.image.width / map.image.height;
-        const height = Math.min(.505,.84/photoAspect);
-        const face = panel(map,x,y+.035,z+.112,height*photoAspect,height,0,merchandise);
-        face.userData.product = product;
-        productSurfaces.push(face);
-      }).catch(() => {});
+    // IDs define the exhibition layout independently of stock and API sort order.
+    const bays = [[1,2,3,9],[4,5,6,10],[7,12,8,11]];
+    for (const product of products) {
+      const model = createProductModel(product.id);
+      if (!model) continue;
+      const number = parseInt(product.id.slice(-2),16);
+      const bay = bays.findIndex((slots)=>slots.includes(number));
+      const slot = bays[bay].indexOf(number);
+      const raised = slot >= 2;
+      const x = rackCenters[bay] + (slot%2 ? .78 : -.78);
+      const y = raised ? 1.48 : .96;
+      const z = displayDepth + (raised ? -.48 : .39);
+      const bounds = new THREE.Box3().setFromObject(model);
+      const size = bounds.getSize(new THREE.Vector3());
+      // Give small accessories a readable exhibition scale and preserve their proportions.
+      const scale = Math.min(1.19/size.x,.81/size.y,.68/size.z);
+      model.scale.setScalar(scale);
+      model.rotation.y = slot%2 ? -.24 : .23;
+      model.position.set(x,y-bounds.min.y*scale,z);
+      model.traverse((part)=>{
+        if (!part.isMesh) return;
+        part.userData.product=product;
+        productSurfaces.push(part);
+      });
+      merchandise.add(model);
+      const name=product.name.replace(/^피니시 라인 /,"");
+      const tag=panel(textTexture(name+"   "+product.price.toLocaleString("ko-KR")+"원","#edece6","#171e29"),
+        x,y-.069,z+.435,1.15,.14,0,merchandise);
+      tag.userData.product=product;
+      productSurfaces.push(tag);
     }
     renderer.shadowMap.needsUpdate=true;
   }
@@ -224,7 +231,11 @@ export function createVenue(container, { keys, onGaze, onStep }) {
     gateRight.position.z = -gateLeft.position.z;
     onStep(camera.position.x,camera.position.z);
     renderer.render(scene,camera);
-    if (camera.position.x <= radius || !productSurfaces.length || !gateOpen) return;
+    if (camera.position.x <= radius || !productSurfaces.length || !gateOpen) {
+      gazeTarget=null;
+      if (shownProduct) {shownProduct=null;onGaze(null);}
+      return;
+    }
     ray.setFromCamera(center,camera);
     ray.far = 5.2;
     intersections.length = 0;
