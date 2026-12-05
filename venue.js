@@ -294,6 +294,20 @@ $("look").addEventListener("click", async () => {
     notice("화면을 드래그하거나 방향키로 시점을 이동하세요.");
   }
 });
+if (document.fullscreenEnabled) {
+  $("fullscreen").hidden = false;
+  $("fullscreen").addEventListener("click", async () => {
+    try {
+      if (document.fullscreenElement === $("stage")) await document.exitFullscreen();
+      else await $("stage").requestFullscreen();
+    } catch {
+      notice("이 브라우저에서는 전체 화면을 열 수 없습니다.");
+    }
+  });
+  document.addEventListener("fullscreenchange", () => {
+    $("fullscreen").textContent = document.fullscreenElement === $("stage") ? "전체 화면 닫기" : "전체 화면";
+  });
+}
 document.addEventListener("pointerlockchange", () => {
   $("look").hidden = Boolean(document.pointerLockElement);
   keys.clear();

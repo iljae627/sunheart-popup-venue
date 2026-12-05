@@ -67,3 +67,10 @@ form button { background:var(--green); border-color:var(--green); color:white }
 [hidden] { display:none!important }
 @media(max-width:880px) { .layout { grid-template-columns:minmax(0,1fr) minmax(200px,240px) } }
 @media(max-width:690px) { .layout { grid-template-columns:1fr } .stage { min-height:330px; height:57svh } .product { min-width:161px; right:6px; top:6px } .product img { max-height:110px } .product-body { padding:7px } .product h2 { font-size:.85rem } .hero { align-items:flex-start } }
+
+.stage-top { right:0; justify-content:space-between }
+.stage-top button { pointer-events:auto; font-size:.79rem; color:#fff9e7; background:#162320db; border-color:#edf3db69 }
+.stage:fullscreen { width:100%; height:100%; border-radius:0; border:0 }
+.stage:fullscreen .product { right:20px; top:52px; width:min(26%,312px) }
+.stage:has(#fullscreen:not([hidden])) .product { top:54px }
+@media(max-width:690px) { .stage:has(#fullscreen:not([hidden])) .product { top:48px } }
