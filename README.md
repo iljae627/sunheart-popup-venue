@@ -15,3 +15,5 @@
 ## 매장 재질
 
 바닥과 목재, 벽에는 [Poly Haven의 CC0 재질](https://polyhaven.com/license)을 사용합니다. 사용한 스캔은 [Concrete Floor Worn 001](https://polyhaven.com/a/concrete_floor_worn_001), [Brown Planks 09](https://polyhaven.com/a/brown_planks_09), [Painted Plaster Wall](https://polyhaven.com/a/painted_plaster_wall)입니다. 진열대, 유리문, 조명과 바깥 거리의 형상은 이 프로젝트에서 구성했습니다.
+
+창밖 풍경과 반사광은 Poly Haven의 [Urban Courtyard 02](https://polyhaven.com/a/urban_courtyard_02) 파노라마를 사용합니다.

@@ -6,13 +6,13 @@ const lookOrder = "YXZ";
 const eye = 1.67;
 const radius = 0.29;
 const speed = 4.2;
-const displayDepth = -4.9;
+const displayDepth = [-4.9,-2.7,-5.8];
 const rackCenters = [2.15, 6.15, 10.15];
 const rackTitles = ["레이스웨어", "러닝 장비", "레이스 소품"];
 
 export const places = {
   tablet: { x:-8.5, z:1.2, label:"등록 테이블", action:"현장 등록 열기" },
-  wait: { x:-5.9, z:2.8, label:"대기 구역", action:"고객 휴대폰 보기" },
+  wait: { x:-6.45, z:2.8, label:"대기 구역", action:"고객 휴대폰 보기" },
   gate: { x:0, z:0, label:"입장 게이트" },
   counter: { x:8.2, z:5.7, label:"쇼핑 카운터", action:"쇼핑몰 계정 연결" },
 };
@@ -25,7 +25,7 @@ function textTexture(text, background, color) {
   ctx.fillStyle = background;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = color;
-  ctx.font = "bold 68px system-ui, sans-serif";
+  ctx.font = (text.length<13 ? "650 123px" : "650 85px") + " system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(text, 420, 100, 805);
@@ -47,20 +47,14 @@ export function createVenue(container, { keys, onGaze, onStep }) {
   container.append(renderer.domElement);
 
   const scene = new THREE.Scene();
-  // A softbox reflection environment gives metal rims and curved lenses a highlight
-  // even when their surface normals turn away from the direct fixtures.
-  const studio=new THREE.Scene();
-  studio.background=new THREE.Color(0x676d79);
-  for (const [x,y,z,width,height] of [[4,2,2,3,1],[-3,4,-2,5,2],[0,5,1,4,1]]) {
-    const lightCard=new THREE.Mesh(new THREE.PlaneGeometry(width,height),
-      new THREE.MeshBasicMaterial({color:new THREE.Color(3.1,3.1,3.1),side:THREE.DoubleSide}));
-    lightCard.position.set(x,y,z); lightCard.lookAt(0,0,0); studio.add(lightCard);
-  }
-  const pmrem=new THREE.PMREMGenerator(renderer);
-  scene.environment=pmrem.fromScene(studio,.035).texture;
-  scene.environmentIntensity=.48;
-  studio.children.forEach(({geometry,material})=>{geometry.dispose();material.dispose();});
-  pmrem.dispose();
+  new THREE.TextureLoader().load("./assets/materials/courtyard.webp",texture=>{
+    texture.colorSpace=THREE.SRGBColorSpace;
+    texture.mapping=THREE.EquirectangularReflectionMapping;
+    scene.environment=scene.background=texture;
+    scene.environmentIntensity=.83;
+    scene.backgroundIntensity=1.22;
+    scene.backgroundRotation.y=scene.environmentRotation.y=1.18;
+  });
   const camera = new THREE.PerspectiveCamera(65, 1, 0.05, 46);
   camera.position.set(-8.5, eye, 6.4);
   camera.rotation.order = lookOrder;
@@ -73,9 +67,9 @@ export function createVenue(container, { keys, onGaze, onStep }) {
   resize.observe(container);
 
   scene.fog=new THREE.FogExp2(0x5e7186,.018);
-  scene.add(new THREE.HemisphereLight(0xffeee1,0x888279,1.55));
-  const lamp=new THREE.DirectionalLight(0xcbe3ff,2.25);
-  lamp.position.set(13,6,5);
+  scene.add(new THREE.HemisphereLight(0xffeee1,0x8d7965,.86));
+  const lamp=new THREE.DirectionalLight(0xffe7c4,2.1);
+  lamp.position.set(14,6,-14);
   lamp.castShadow=true;
   lamp.shadow.mapSize.set(1024,1024);
   lamp.shadow.camera.left=-17;
@@ -95,14 +89,14 @@ export function createVenue(container, { keys, onGaze, onStep }) {
   scene.add(merchandise);
   function panel(texture, x,y,z,w,h,rotation=0,parent=scene) {
     const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
-      new THREE.MeshBasicMaterial({map:texture,toneMapped:false,side:THREE.DoubleSide}));
+      new THREE.MeshBasicMaterial({map:texture,toneMapped:false,side:THREE.FrontSide}));
     mesh.position.set(x,y,z);
     mesh.rotation.y=rotation;
     parent.add(mesh);
     return mesh;
   }
-  const label=(text,x,y,z,w,rotation)=>
-    panel(textTexture(text,"#26362f","#f0e5cf"),x,y,z,w,.34,rotation);
+  const label=(text,x,y,z,w,rotation,h=.30)=>
+    panel(textTexture(text,"#2c3934","#f2ead9"),x,y,z,w,h,rotation);
   const { obstacles,occluders,gateLeft,gateRight,gateLight }=
     buildInterior(scene,renderer,label,{ rackCenters,rackTitles,displayDepth });
 
@@ -142,13 +136,14 @@ export function createVenue(container, { keys, onGaze, onStep }) {
       const bay = bays.findIndex((slots)=>slots.includes(number));
       const slot = bays[bay].indexOf(number);
       const raised = slot >= 2;
-      const x = rackCenters[bay] + (slot%2 ? .78 : -.78);
+      const x = rackCenters[bay] + (slot%2 ? .78 : -.78) + (number===3 ? .43 : 0);
       const y = raised ? 1.48 : .96;
-      const z = displayDepth + (raised ? -.48 : .39);
+      const z = displayDepth[bay] + (raised ? -.48 : .39);
       const bounds = new THREE.Box3().setFromObject(model);
       const size = bounds.getSize(new THREE.Vector3());
       // Give small accessories a readable exhibition scale and preserve their proportions.
-      const scale = Math.min(1.19/size.x,.81/size.y,.68/size.z);
+      const naturalSize = {2:.82,3:.65,4:.77,5:.77,6:.76,7:.63,10:.68,11:.70,12:.64};
+      const scale = Math.min(1.19/size.x,.81/size.y,.68/size.z)*(naturalSize[number] ?? 1);
       model.scale.setScalar(scale);
       model.rotation.y = slot%2 ? -.24 : .23;
       model.position.set(x,y-bounds.min.y*scale,z);
@@ -160,7 +155,7 @@ export function createVenue(container, { keys, onGaze, onStep }) {
       merchandise.add(model);
       const name=product.name.replace(/^피니시 라인 /,"");
       const tag=panel(textTexture(name+"   "+product.price.toLocaleString("ko-KR")+"원","#edece6","#171e29"),
-        x,y-.069,z+.435,1.15,.14,0,merchandise);
+        x,y-(raised ? .053 : .093),z+(raised ? .455 : .449),1.15,.14,0,merchandise);
       tag.userData.product=product;
       productSurfaces.push(tag);
     }

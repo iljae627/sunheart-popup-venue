@@ -2,9 +2,19 @@ import * as T from "./vendor/three/three.module.min.js";
 
 const finish = (color, roughness = .72, metalness = 0) =>
   new T.MeshStandardMaterial({color, roughness, metalness, side:T.DoubleSide});
-const yellow=finish(0xf6be26), forest=finish(0x126046), red=finish(0xb92338), bone=finish(0xf3ead7);
-const ink=finish(0x252c2b), gold=finish(0xe3aa48,.28,.62), lens=finish(0x263b4a,.14,.42);
-const bottle=finish(0x308c70,.26), steel=finish(0xafb5ad,.29,.65);
+const knitMap=new T.TextureLoader().load("./assets/materials/knit-normal.jpg");
+knitMap.wrapS=knitMap.wrapT=T.RepeatWrapping;
+knitMap.repeat.set(8,5);
+function fabric(color) {
+  return new T.MeshPhysicalMaterial({color,side:T.DoubleSide,roughness:.66,sheen:.65,
+    sheenColor:new T.Color(color).lerp(new T.Color(0xffffff),.40),sheenRoughness:.64,
+    normalMap:knitMap,normalScale:new T.Vector2(.32,.32)});
+}
+const yellow=fabric(0xeebc3d), forest=fabric(0x245e48), red=fabric(0xac3543), bone=fabric(0xe9e4d7);
+const ink=finish(0x252c2b), gold=finish(0xdba453,.22,.83), steel=finish(0xafb5ad,.24,.83);
+const shell=new T.MeshPhysicalMaterial({color:0x174736,clearcoat:.95,roughness:.24});
+const lens=new T.MeshPhysicalMaterial({color:0x354d57,metalness:.6,roughness:.13,clearcoat:1,iridescence:.28,side:T.DoubleSide});
+const bottle=new T.MeshPhysicalMaterial({color:0x378d75,roughness:.30,clearcoat:.67});
 const v = (p) => new T.Vector3(...p);
 function piece(group,geo,mat,x=0,y=0,z=0) {
   const mesh=new T.Mesh(geo,mat);
@@ -25,10 +35,11 @@ function oval(group,mat,x,y,z,w,h,d) {
 // Build a closed, shaped textile shell from elliptical cross sections. A small
 // longitudinal ripple gives the fabric folds that continue around its back.
 function sewn(group,mat,rows,fold=.025,open=false) {
-  const n=48, pos=[], idx=[];
+  const n=48, pos=[], uv=[], idx=[];
   for(const [y,w,d,x=0,z=0] of rows) {
     for(let i=0;i<n;i++) {
       const a=i*2*Math.PI/n, wrinkle=1+fold*(Math.cos(8*a+y*3)+.4*Math.cos(13*a));
+      uv.push(i/n,y);
       pos.push(x+w*Math.cos(a)*wrinkle,y,z+d*Math.sin(a)*wrinkle);
     }
   }
@@ -42,6 +53,7 @@ function sewn(group,mat,rows,fold=.025,open=false) {
   }
   const geo=new T.BufferGeometry();
   geo.setAttribute("position",new T.Float32BufferAttribute(pos,3));
+  geo.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
   geo.setIndex(idx); geo.computeVertexNormals();
   return piece(group,geo,mat);
 }
@@ -71,15 +83,40 @@ function badge(group,x,y,z,r) {
   patch.castShadow=false;
 }
 function shirt(g) {
-  sewn(g,yellow,[[0,.30,.105],[.06,.31,.11],[.29,.285,.13],[.52,.34,.15],[.61,.31,.125],[.68,.14,.09]],.046,true);
-  for(const s of [-1,1]) {
-    const sleeve=sewn(g,yellow,[[0,.142,.124],[.14,.15,.137],[.26,.157,.12]],.04,true);
-    sleeve.rotation.z=s*.87; sleeve.position.set(s*.423,.425,0);
-    cord(g,[[s*.14,.672,.005],[s*.244,.64,.08],[s*.35,.56,.12]],.006,bone);
+  // The body, shoulders and sleeves share a single contoured fabric surface.
+  const columns=48, rows=24, pos=[],uv=[],idx=[];
+  function cloth(u,t,side) {
+    const a=Math.abs(u), shoulder=Math.min(1,a/.30);
+    const top=.64+.06*shoulder-.16*Math.max(0,(a-.46)/.54);
+    const hem=.018+.027*Math.cos(u*4)+.387*Math.min(1,Math.max(0,(a-.59)/.085));
+    const y=T.MathUtils.lerp(hem,top,t);
+    const width=.486+.015*t;
+    const depth=(.025+.123*Math.sqrt(1-a*a))*(.92+.12*Math.sin(t*3.4));
+    return [u*width,y,side*(depth+.014*Math.sin(u*21+t*3)*(1-t*.52))];
   }
-  rim(g,.68,.142,.091,.021,forest);
-  rim(g,.02,.297,.106,.007,yellow);
-  badge(g,.105,.46,.146,.061);
+  const stride=columns+1, layer=stride*(rows+1);
+  for(const side of [1,-1])for(let j=0;j<=rows;j++)for(let i=0;i<=columns;i++){
+    const u=i/columns,t=j/rows;
+    pos.push(...cloth(u*2-1,t,side));uv.push(u,t);
+    const k=pos.length/3-1;
+    if(i&&j)idx.push(k-stride-1,k-stride,k,k-stride-1,k,k-1);
+  }
+  for(let i=0;i<columns;i++) {
+    if(Math.abs((i+.5)/columns-.5)<.112)continue;
+    const k=rows*stride+i;idx.push(k,k+1,k+1+layer,k,k+1+layer,k+layer);
+  }
+  for(let i=0;i<columns;i++) {
+    if(Math.abs((i+.5)/columns-.5)<.295)continue;
+    idx.push(i,i+layer,i+layer+1,i,i+layer+1,i+1);
+  }
+  const geo=new T.BufferGeometry();geo.setAttribute("position",new T.Float32BufferAttribute(pos,3));
+  geo.setAttribute("uv",new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
+  piece(g,geo,yellow);
+  const neck=[];
+  for(const side of [1,-1])for(let i=0;i<=12;i++)neck.push(cloth(side*(i/12-.5)*.42,1,side));
+  cord(g,neck,.010,forest,true);
+  for(const side of [-1,1])cord(g,Array.from({length:12},(_,i)=>cloth(side*(.4+i*.045),1,1)),.004,yellow);
+  badge(g,.125,.49,.158,.047);
 }
 function cap(g) {
   sewn(g,forest,[[.09,.32,.28],[.13,.33,.29],[.23,.303,.266],[.32,.24,.22],[.39,.145,.14],[.418,.024,.024]],.009);
@@ -144,10 +181,10 @@ function glasses(g) {
     const path=[[.038,.15,.196],[.13,.165,.203],[.308,.159,.14],[.338,.126,.112],[.266,.046,.16],[.133,.029,.207],[.065,.056,.21]];
     const lensPart=outline(g,path.map(([x,y])=>[s*x,y]),.016,lens);
     lensPart.rotation.y=s*.22;lensPart.position.z=.195;
-    cord(g,path.map(([x,y])=>[s*x,y,.206-Math.sin(.22)*x]),.014,forest,true);
-    cord(g,[[s*.319,.145,.125],[s*.327,.15,.045],[s*.30,.114,-.13],[s*.282,.074,-.19]],.015,forest);
+    cord(g,path.map(([x,y])=>[s*x,y,.206-Math.sin(.22)*x]),.014,shell,true);
+    cord(g,[[s*.319,.145,.125],[s*.327,.15,.045],[s*.30,.114,-.13],[s*.282,.074,-.19]],.015,shell);
   }
-  cord(g,[[-.069,.123,.20],[0,.143,.22],[.069,.123,.20]],.018,forest);
+  cord(g,[[-.069,.123,.20],[0,.143,.22],[.069,.123,.20]],.018,shell);
 }
 function band(g) {
   sewn(g,forest,[[.01,.244,.181],[.05,.25,.185],[.169,.243,.177],[.178,.237,.175]],.015,true);
