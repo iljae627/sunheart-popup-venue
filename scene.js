@@ -108,7 +108,7 @@ export function createVenue(container, { keys, onGaze, onStep }) {
   }
   box(0,2.8,0,.45,.74,3.55,tones.green);
   label("입장 게이트", -.26, 2.88, 0, 2.75, -Math.PI/2);
-  label("선하트 매장", .26, 2.88, 0, 2.75, Math.PI/2);
+  label("피니시 라인 매장", .26, 2.88, 0, 2.75, Math.PI/2);
   const gateLeft = box(0,1.15,-.86,.13,2.3,1.72,tones.gold);
   const gateRight = box(0,1.15,.86,.13,2.3,1.72,tones.gold);
   const gateLight = new THREE.Mesh(new THREE.BoxGeometry(.5,.12,.85),
@@ -132,7 +132,7 @@ export function createVenue(container, { keys, onGaze, onStep }) {
   box(-5.9,.64,4.61,2.6,.46,.12,tones.trim);
   box(-10.9,.53,-3.35,1.8,1,1.35,tones.trim,true);
   label("운영석", -10.9,1.85,-3.7,1.8);
-  label("선하트 러닝 팝업", -7.3,2.46,-8.69,5.0);
+  label("피니시 라인 팝업", -7.3,2.46,-8.69,5.0);
   void loadTexture("./assets/mascot.webp").then((map) => {
     panel(map,-7.3,1.32,-8.67,1.38,1.38);
     panel(map,10.05,2.08,8.69,1.16,1.16,Math.PI);

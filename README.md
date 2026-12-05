@@ -1,6 +1,6 @@
-# 선하트 러닝 팝업 3D 매장
+# 피니시 라인 팝업 3D 매장
 
-[Vercel에서 열기](https://sunheart-popup-venue.vercel.app/) · [GitHub Pages](https://iljae627.github.io/sunheart-popup-venue/)
+[Vercel에서 열기](https://finish-line-popup.vercel.app/) · [GitHub Pages](https://iljae627.github.io/sunheart-popup-venue/)
 
 1. 고객의 휴대폰 화면에 개인 대기표를 연결합니다. 운영자가 입장을 승인하면 3D 입장 게이트가 열립니다.
 2. **WASD**로 이동합니다. **클릭하여 둘러보기**를 누르면 마우스로 시점을 돌릴 수 있습니다. 방향키나 화면 드래그로도 시점을 돌릴 수 있습니다.

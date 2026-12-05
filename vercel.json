@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "sunheart-popup-venue.vercel.app" }],
+      "destination": "https://finish-line-popup.vercel.app/",
+      "permanent": false
+    }
+  ]
+}
