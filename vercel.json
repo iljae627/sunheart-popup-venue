@@ -16,6 +16,11 @@
       "source": "/",
       "destination": "/gallery/",
       "permanent": false
+    },
+    {
+      "source": "/walkthrough.html",
+      "destination": "/gallery/",
+      "permanent": true
     }
   ]
 }

@@ -3,84 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="referrer" content="no-referrer">
-  <meta name="description" content="피니시 라인 팝업 3D 매장 시뮬레이터">
-  <title>피니시 라인 팝업 · 3D 매장</title>
-  <link rel="stylesheet" href="./styles.css">
-  <script src="./venue.js" type="module"></script>
+  <meta http-equiv="refresh" content="0; url=./gallery/">
+  <title>피니시 라인 상품 매대</title>
 </head>
-<body>
-  <main class="shell">
-    <header class="hero">
-      <div class="identity"><img src="./assets/mascot.webp" width="47" height="47" alt=""><h1>피니시 라인 팝업</h1></div>
-      <div class="account">
-        <a class="button" href="./gallery/">상품 매대 둘러보기</a>
-        <button id="connect" type="button" disabled>쇼핑몰 계정 연결</button>
-        <a class="button" href="https://implementation-lilac.vercel.app/cart" target="_blank" rel="noopener noreferrer">장바구니 <strong id="cart-count" hidden>0</strong> ↗</a>
-      </div>
-    </header>
-    <div class="layout">
-      <section class="venue" aria-label="3D 매장">
-        <div class="stage" id="stage">
-          <div id="canvas" tabindex="0" aria-label="3D 매장. WASD로 이동하고 방향키로 시점을 조작합니다."></div>
-          <div class="stage-top">
-            <span id="zone" class="hud">현장 입구</span>
-            <button id="fullscreen" type="button" hidden>전체 화면</button>
-          </div>
-          <span id="reticle" aria-hidden="true">+</span>
-          <button id="look" type="button">클릭하여 둘러보기</button>
-          <div id="webgl-error" role="alert" hidden>이 브라우저에서 3D 매장을 열 수 없습니다. WebGL이 켜진 브라우저에서 열어 주세요.</div>
-          <aside id="product" class="product" hidden aria-label="바라보는 상품">
-            <img id="product-image" alt="">
-            <div class="product-body">
-              <h2 id="product-name"></h2>
-              <p id="product-subtitle"></p>
-              <p id="product-description"></p>
-              <dl id="product-specs"></dl>
-              <div class="product-price"><strong id="product-price"></strong><span id="product-stock"></span></div>
-              <button id="add" type="button">장바구니 담기</button>
-              <p id="product-hint">F 키로 담기 · Esc 키로 마우스 해제</p>
-            </div>
-          </aside>
-          <div class="stage-bottom">
-            <span id="prompt" class="hud"></span>
-            <button id="interact" type="button" hidden></button>
-          </div>
-        </div>
-        <div class="game-footer">
-          <div class="guide" aria-label="게임 조작">
-            <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동</span>
-            <span>마우스 또는 방향키로 시점 이동</span>
-            <span><kbd>E</kbd> 상호작용</span>
-            <span><kbd>F</kbd> 장바구니 담기</span>
-          </div>
-          <div class="dpad" aria-label="이동 버튼">
-            <button data-key="w" type="button" aria-label="앞으로">↑</button>
-            <button data-key="a" type="button" aria-label="왼쪽으로">←</button>
-            <button data-key="s" type="button" aria-label="뒤로">↓</button>
-            <button data-key="d" type="button" aria-label="오른쪽으로">→</button>
-          </div>
-        </div>
-        <p id="notice" role="status"></p>
-      </section>
-      <aside class="phone" aria-labelledby="phone-title">
-        <h2 id="phone-title" tabindex="-1">고객의 휴대폰</h2>
-        <section class="ticket" aria-live="polite">
-          <p id="ticket-number" hidden></p>
-          <p id="ticket-status">받은 대기표를 연결하세요</p>
-          <dl id="ticket-stats" hidden><div><dt>현재 순번</dt><dd id="rank"></dd></div><div><dt>예상 대기</dt><dd id="wait"></dd></div></dl>
-        </section>
-        <form id="ticket-form">
-          <label for="ticket-link">문자로 받은 개인 대기표 링크</label>
-          <input id="ticket-link" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://…/popup/ticket/…" required>
-          <button type="submit">대기표 연결</button>
-        </form>
-        <div class="phone-links">
-          <a id="real-ticket" target="_blank" rel="noopener noreferrer" hidden>쇼핑몰에서 대기표 보기 ↗</a>
-          <button id="reset-ticket" class="plain" type="button" hidden>연결 해제</button>
-        </div>
-      </aside>
-    </div>
-  </main>
-</body>
+<body><a href="./gallery/">피니시 라인 상품 매장 열기</a></body>
 </html>
