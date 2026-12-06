@@ -203,7 +203,28 @@ window.setLiveProducts = (items) => {
   for (const p of items) catalog.set(parseInt(p.id.slice(-2), 16), p);
 };
 let loading;
-window.showStation = async () => {
+let movement = 0;
+function frameSize() {
+  renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+  camera.aspect = canvas.clientWidth / canvas.clientHeight;
+  camera.updateProjectionMatrix();
+}
+function gateAngle(angle) {
+  const gate = model.getObjectByName("Admission_gate");
+  gate.getObjectByName("LeftWing").rotation.y = angle;
+  gate.getObjectByName("RightWing").rotation.y = -angle;
+}
+window.stopVenueMotion = () => {
+  movement++;
+  rack = null;
+  selected = null;
+  clearTimeout(timer);
+  panel.hidden = true;
+  if (model) gateAngle(0);
+};
+window.lobbyView = async () => {
+  window.stopVenueMotion();
+  const generation = movement;
   if (!model) {
     loading ??= init().catch((e) => {
       loading = null;
@@ -211,10 +232,56 @@ window.showStation = async () => {
     });
     await loading;
   }
-  if ($("#sales").hidden) return;
-  renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
-  camera.aspect = canvas.clientWidth / canvas.clientHeight;
-  camera.updateProjectionMatrix();
+  if (generation !== movement) return;
+  frameSize();
+  gateAngle(0);
+  camera.position.set(-6.75, 1.3, -0.45);
+  camera.lookAt(-4.55, 0.82, -2.1);
+  renderer.render(scene, camera);
+};
+window.enterVenue = async () => {
+  const generation = movement;
+  if (loading) await loading;
+  if (!model || generation !== movement) return false;
+  frameSize();
+  let lastFrame = performance.now(),
+    elapsed = 0;
+  const smooth = (t) => t * t * (3 - 2 * t);
+  return new Promise((resolve) => {
+    function frame(now) {
+      if (generation !== movement) {
+        resolve(false);
+        return;
+      }
+      elapsed += Math.min(0.3, (now - lastFrame) / 1000);
+      lastFrame = now;
+      const t = elapsed,
+        segment = (a, b) => smooth(Math.min(1, Math.max(0, (t - a) / (b - a))));
+      gateAngle(((segment(0.4, 1.8) - segment(5.7, 6.6)) * Math.PI) / 2);
+      const pan = segment(0, 1.2),
+        walk = segment(1.2, 5.85),
+        finish = segment(5.85, 7.1);
+      camera.position.set(
+        -6.75 + 6.1 * walk + 0.13 * finish,
+        1.3 + 0.21 * segment(0, 1.4),
+        -0.45 - 0.93 * finish,
+      );
+      camera.lookAt(
+        camera.position.x + 2.2 * (1 - finish),
+        0.82,
+        -2.1 + 1.65 * pan - 2.8 * finish,
+      );
+      renderer.render(scene, camera);
+      if (t < 7.1) requestAnimationFrame(frame);
+      else {
+        resolve(true);
+      }
+    }
+    requestAnimationFrame(frame);
+  });
+};
+window.showStation = () => {
+  frameSize();
   visit(Number($("#station").value) || 0);
 };
 $("#add").onclick = () => {
@@ -253,6 +320,7 @@ new ResizeObserver(() => {
   camera.aspect = canvas.clientWidth / canvas.clientHeight;
   camera.updateProjectionMatrix();
   if (rack) refresh();
+  else if (model) renderer.render(scene, camera);
 }).observe(canvas);
 async function init() {
   const r = await fetch("./store.glb.gz");
@@ -272,5 +340,4 @@ async function init() {
   groups.forEach(([name], i) => $("#station").add(new Option(name, i)));
   $("#station").onchange = (e) => visit(Number(e.target.value));
   $("#verify").disabled = false;
-  $("#help").textContent = "계정 연결 후 매대에서 상품을 선택하세요.";
 }
