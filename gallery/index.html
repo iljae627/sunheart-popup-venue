@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><meta name="referrer" content="no-referrer" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>피니시 라인 상품 매대</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f7f5ee;
+      color: #153e32;
+      font:
+        16px "Malgun Gothic",
+        sans-serif;
+    }
+    header,
+    footer {
+      padding: 13px 3vw;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0 auto 0 0;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      padding: 8px 12px;
+      border: 1px solid #c4c8bd;
+      background: white;
+      color: #174c3e;
+      border-radius: 7px;
+    }
+    main {
+      height: 76vh;
+      position: relative;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+    .dot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: white;
+      box-shadow: 0 0 0 1px #254637;
+      pointer-events: none;
+    }
+    aside {
+      position: absolute;
+      right: 3%;
+      bottom: 6%;
+      background: #fcfbf2e8;
+      padding: 18px;
+      width: min(265px, 44%);
+      border-radius: 12px;
+    }
+    h2 {
+      font-size: 19px;
+      margin: 0;
+    }
+    p {
+      line-height: 1.5;
+      margin: 8px 0;
+    }
+    aside button {
+      background: #184d3e;
+      color: white;
+      width: 100%;
+    }
+    small {
+      display: block;
+      margin: 8px 0;
+    }
+    footer {
+      font-size: 14px;
+    }
+    button:disabled {
+      opacity: 0.6;
+    }
+    nav {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    select {
+      font: inherit;
+      padding: 8px;
+      border-radius: 7px;
+    }
+    dialog {
+      border: 0;
+      border-radius: 12px;
+      color: #174c3e;
+      width: min(450px, 90vw);
+      max-height: 84vh;
+    }
+    dialog::backdrop {
+      background: #18231faa;
+    }
+    ul {
+      padding: 0;
+      list-style: none;
+    }
+    li {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px solid #ddd;
+    }
+    #sum {
+      font-weight: bold;
+    }
+  </style>
+  <header>
+    <h1>피니시 라인 상품 매대</h1>
+    <form id="form">
+      <input
+        id="link"
+        required
+        type="url"
+        aria-label="개인 대기표 링크"
+        placeholder="개인 대기표 링크"
+      /><button id="verify">대기표 확인</button>
+    </form>
+    <button id="connect" disabled>쇼핑몰 계정 연결</button
+    ><button id="reset" hidden>연결 해제</button
+    ><output id="notice">대기표를 연결하세요.</output>
+  </header>
+  <section id="sales" hidden>
+    <header>
+      <select id="station" aria-label="매대 이동"></select>
+      <nav id="choices"></nav>
+      <output id="summary"></output
+      ><button id="liveCart">쇼핑몰 장바구니 보기</button>
+    </header>
+    <main>
+      <canvas tabindex="0" aria-label="통합 매장 시야"></canvas>
+      <div class="dot"></div>
+      <aside hidden>
+        <h2></h2>
+        <p></p>
+        <strong></strong><small></small
+        ><button id="add">장바구니에 담기</button>
+      </aside>
+    </main>
+  </section>
+  <footer id="help">
+    입장 승인 후 쇼핑몰 계정을 연결하면 상품을 담을 수 있습니다.
+  </footer>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../vendor/three/three.module.min.js",
+        "three/addons/": "../vendor/three/addons/"
+      }
+    }
+  </script>
+  <script type="module" src="./viewer.js"></script>
+</html>
