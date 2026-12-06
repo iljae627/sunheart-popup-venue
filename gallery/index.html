@@ -126,6 +126,9 @@
     #sum {
       font-weight: bold;
     }
+    [hidden] {
+      display: none !important;
+    }
   </style>
   <header>
     <h1>피니시 라인 상품 매대</h1>
@@ -143,7 +146,7 @@
     ><output id="notice">대기표를 연결하세요.</output>
   </header>
   <section id="sales" hidden>
-    <header>
+    <header id="shopping" hidden>
       <select id="station" aria-label="매대 이동"></select>
       <nav id="choices"></nav>
       <output id="summary"></output
@@ -161,7 +164,8 @@
     </main>
   </section>
   <footer id="help">
-    입장 승인 후 쇼핑몰 계정을 연결하면 상품을 담을 수 있습니다.
+    개인 대기표를 입력하고 쇼핑몰 일반 계정을 연결하세요. 입장 호출은 대기석에서
+    확인합니다.
   </footer>
   <script type="importmap">
     {
